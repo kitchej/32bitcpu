@@ -39,12 +39,12 @@ void CPU::initialize_registers() {
 	   { Register::R7,  &r7  },
 	   { Register::T0,  &t0  },
 	   { Register::T1,  &t1  },
-	   { Register::T2,	&t2 },
-	   { Register::T3,	&t3 },
-	   { Register::T4,	&t4 },
-	   { Register::T5,	&t5 },
-	   { Register::T6,	&t6 },
-	   { Register::T7,	&t7 },
+	   { Register::T2,	&t2  },
+	   { Register::T3,	&t3  },
+	   { Register::T4,	&t4  },
+	   { Register::T5,	&t5  },
+	   { Register::T6,	&t6  },
+	   { Register::T7,	&t7  },
 	   { Register::RA,  &ra  },
 	   { Register::A0,  &a0  },
 	   { Register::A1,  &a1  },
@@ -53,14 +53,14 @@ void CPU::initialize_registers() {
 	   { Register::V1,  &v1  },
 	   { Register::SP,  &sp  },
 	   { Register::SF,  &sf  },
-	   { Register::T7,	&t7 },
+	   { Register::T7,	&t7  },
 	   { Register::RA,  &ra  },
-	   { Register::IRA,  &ira  },
+	   { Register::IRA, &ira },
 	   { Register::PC,  &pc  },
-	   { Register::FLAGS,  &flags  },
+	   { Register::FLAGS, &flags  },
 	   { Register::IR,  &ir  },
-	   { Register::MAR,  &mar  },
-	   { Register::MDR,  &mdr  },
+	   { Register::MAR, &mar },
+	   { Register::MDR, &mdr },
 	};
 }
 
@@ -75,7 +75,14 @@ CPU::CPU(MemoryController* memoryController_obj) {
 }
 
 void CPU::step() { 
+	bool break_reached = false;
 	fetch_instruction();
+	if (DEBUG_OUTPUT && pc >= BREAK) {
+		print_debug();
+		std::cout << "Enter any key to step" << std::endl;
+		std::getchar();
+
+	}
 	Instruction curr_instr = decode_instruction();
 	execute_instruction(curr_instr);
 	service_interrupts();
@@ -83,7 +90,6 @@ void CPU::step() {
 }
 
 void CPU::print_debug() {
-	std::cout << std::hex;
 	std::cout << "R0: " << peek_reg((Register)0) << " ";
 	std::cout << "R1: " << peek_reg((Register)1) << " ";
 	std::cout << "R2: " << peek_reg((Register)2) << " ";
@@ -112,32 +118,27 @@ void CPU::print_debug() {
 	std::cout << "T6: " << peek_reg((Register)22) << " ";
 	std::cout << "T7: " << peek_reg((Register)23) << " ";
 	std::cout << std::endl;
-	std::cout << "IRA: " << peek_reg((Register)26) << " ";
-	std::cout << "PC: " << peek_reg((Register)27) << " ";
-	std::cout << "FLAGS: " << peek_reg((Register)28) << " ";
-	std::cout << "IR: " << peek_reg((Register)29) << " ";
-	std::cout << "MAR: " << peek_reg((Register)30) << " ";
-	std::cout << "MDR: " << peek_reg((Register)31) << " ";
+	std::cout << std::hex;
+	std::cout << "IRA: 0x" << peek_reg((Register)26) << " ";
+	std::cout << "PC: 0x" << peek_reg((Register)27) << " ";
+	std::cout << "FLAGS: 0x" << peek_reg((Register)28) << " ";
+	std::cout << "IR: 0x" << peek_reg((Register)29) << " ";
+	std::cout << "MAR: 0x" << peek_reg((Register)30) << " ";
+	std::cout << "MDR: 0x" << peek_reg((Register)31) << " ";
+	std::cout << std::dec;
 	std::cout << std::endl;
 
 	Instruction curr_instr = decode_instruction();
-	std::string opcode = "???";
-	auto it = opcodeNames.find(curr_instr.opcode);
-	if (it != opcodeNames.end()){
-		opcode = it->second;
-	}
-	std::cout << "Instruction: " << opcode << " ";
-	if (curr_instr.format == CmdFmt::R_TYPE) std::cout << curr_instr.dest << " " << curr_instr.src << " " << curr_instr.trgt << " " << curr_instr.shamt;
-	else if (curr_instr.format == CmdFmt::I_TYPE) std::cout << curr_instr.dest << " " << curr_instr.src << " " << curr_instr.imm16;
-	else if (curr_instr.format == CmdFmt::J_TYPE) std::cout << curr_instr.offset26;
+	
+	std::cout << "Instruction: " << getOpcodeStr(curr_instr.opcode) << " ";
+	if (curr_instr.format == CmdFmt::R_TYPE) std::cout << getRegisterStr((Register)curr_instr.dest) << " " << getRegisterStr((Register)curr_instr.src) << " " << getRegisterStr((Register)curr_instr.trgt) << " " << (int)curr_instr.shamt;
+	else if (curr_instr.format == CmdFmt::I_TYPE) std::cout << getRegisterStr((Register)curr_instr.dest) << " " << getRegisterStr((Register)curr_instr.src) << " " << (int)curr_instr.imm16;
+	else if (curr_instr.format == CmdFmt::J_TYPE) std::cout << (int)curr_instr.offset26;
 	std::cout << std::endl;
-
-
 	
 }
 
 void CPU::mainloop() {
-	bool break_reached = false;
 	using cpu_clock = std::chrono::steady_clock;
 	auto deadline = cpu_clock::now() + TIME_SLICE; // Deadline to complete a batch of instructions
 	uint32_t instructions_completed = 0;
@@ -153,18 +154,6 @@ void CPU::mainloop() {
 				deadline = cpu_clock::now() + TIME_SLICE;   // So instead we ignore the missed time and base new deadline off current time
 
 			}
-		}
-		if (pc == BREAK) {
-			print_debug();
-			std::cout << "Enter any key to step" << std::endl;
-			std::getchar();
-			break_reached = true;
-		}
-		else if (DEBUG_OUTPUT && break_reached) {
-			print_debug();
-			std::cout << "Enter any key to step" << std::endl;
-			std::getchar();
-
 		}
 	}
 }
@@ -188,8 +177,8 @@ void CPU::decode_rtype(uint32_t instr, Instruction& instrInfo) {
 	instrInfo.src = (instr >> 16) & MASK_5BIT;
 	instrInfo.trgt = (instr >> 11) & MASK_5BIT;
 	instrInfo.shamt = (instr >> 6) & MASK_5BIT;
-	instrInfo.imm16 = 0;
-	instrInfo.offset26 = 0;
+	instrInfo.imm16 = -1;
+	instrInfo.offset26 = -1;
 	instrInfo.format = CmdFmt::R_TYPE;
 }
 
@@ -197,18 +186,18 @@ void CPU::decode_itype(uint32_t instr, Instruction& instrInfo) {
 	instrInfo.dest = (instr >> 21) & MASK_5BIT;
 	instrInfo.src = (instr >> 16) & MASK_5BIT;
 	instrInfo.imm16 = instr & MASK_16BIT;
-	instrInfo.trgt = 0;
-	instrInfo.offset26 = 0;
+	instrInfo.trgt = -1;
+	instrInfo.offset26 = -1;
 	instrInfo.format = CmdFmt::I_TYPE;
 
 }
 
 void CPU::decode_jtype(uint32_t instr, Instruction& instrInfo) {
 	instrInfo.offset26 = instr & MASK_26BIT;
-	instrInfo.dest = 0;
-	instrInfo.src = 0;
-	instrInfo.trgt = 0;
-	instrInfo.imm16 = 0;
+	instrInfo.dest = -1;
+	instrInfo.src = -1;
+	instrInfo.trgt = -1;
+	instrInfo.imm16 = -1;
 	instrInfo.format = CmdFmt::J_TYPE;
 }
 

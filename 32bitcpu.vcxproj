@@ -135,6 +135,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="src\CPU.cpp" />
     <ClCompile Include="src\IODevice.cpp" />
+    <ClCompile Include="src\LC32_Globals.cpp" />
     <ClCompile Include="src\MemoryController.cpp" />
     <ClCompile Include="src\LC32.cpp" />
     <ClCompile Include="src\Terminal.cpp" />

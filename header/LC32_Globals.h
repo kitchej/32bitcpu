@@ -196,5 +196,40 @@ const std::map<Opcode, std::string> opcodeNames = {
 	{ Opcode::RETI,  "RETI"  },
 };
 
+const std::map<Register, std::string> registerNames = {
+	{ Register::R0,    "R0"    },
+	{ Register::R1,    "R1"    },
+	{ Register::R2,    "R2"    },
+	{ Register::R3,    "R3"    },
+	{ Register::R4,    "R4"    },
+	{ Register::R5,    "R5"    },
+	{ Register::R6,    "R6"    },
+	{ Register::R7,    "R7"    },
+	{ Register::RA,    "RA"    },
+	{ Register::A0,    "A0"    },
+	{ Register::A1,    "A1"    },
+	{ Register::A2,    "A2"    },
+	{ Register::V0,    "V0"    },
+	{ Register::V1,    "V1"    },
+	{ Register::SP,    "SP"    },
+	{ Register::SF,    "SF"    },
+	{ Register::T0,    "T0"    },
+	{ Register::T1,    "T1"    },
+	{ Register::T2,    "T2"    },
+	{ Register::T3,    "T3"    },
+	{ Register::T4,    "T4"    },
+	{ Register::T5,    "T5"    },
+	{ Register::T6,    "T6"    },
+	{ Register::T7,    "T7"    },
+	{ Register::IRA,   "IRA"   },
+	{ Register::PC,    "PC"    },
+	{ Register::FLAGS, "FLAGS" },
+	{ Register::IR,    "IR"    },
+	{ Register::MAR,   "MAR"   },
+	{ Register::MDR,   "MDR"   },
+};
 
+
+std::string getOpcodeStr(Opcode op);
+std::string getRegisterStr(Register r);
 #endif
