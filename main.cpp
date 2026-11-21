@@ -10,8 +10,6 @@
 #include "header/Terminal.h"
 #include "header/IODevice.h"
 
-constexpr bool debug = true;
-
 constexpr uint32_t TERM_CHAR_REG = 0x4000;
 constexpr uint32_t TERM_READY_REG = 0x4001;
 
@@ -97,16 +95,11 @@ int main(int argc, char* argv[]) {
 		memoryController->registerIODevice((IODevice*)terminal, TERM_READY_REG);
 
 		
-		if (debug) {
-
-		}
-		else {
-			terminal->start();
-			cpu->mainloop();
-			terminal->stop();
-			std::cout << "System halted, press any key to exit" << std::endl;
-			std::getchar();
-		}
+		terminal->start();
+		cpu->mainloop();
+		terminal->stop();
+		std::cout << "System halted, press any key to exit" << std::endl;
+		std::getchar();
 		
 		return 0;
 }

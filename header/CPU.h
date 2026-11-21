@@ -80,6 +80,7 @@ private:
 	std::mutex interruptLock;
 
 	// CPU Execution Methods
+	void print_debug();
 	void set_flag(Flag flag, bool value);
 	void set_flags_alu(uint32_t regDestVal);
 	void fetch_instruction();

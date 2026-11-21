@@ -2,6 +2,7 @@
 #define CPU32BITGLOBALS_H
 #include <cstdint>
 #include <map>
+#include <string>
 
 constexpr size_t TOTAL_MEMORY_SIZE = 134217728;
 constexpr size_t GENERAL_MEMORY_SIZE = 133070848; // 127 MB
@@ -77,15 +78,20 @@ enum class Register : uint8_t {
 	V1,
 	SP,
 	SF,
-	R8,
-	R9,
-	R10,
-	R11,
-	R12,
-	R13,
-	R14,
-	R15
-
+	T0,
+	T1,
+	T2,
+	T3,
+	T4,
+	T5,
+	T6,
+	T7,
+	IRA=26,
+	PC=27,
+	FLAGS=28,
+	IR=29,
+	MAR=30,
+	MDR=31
 };
 
 enum Flag : uint32_t {
@@ -111,6 +117,7 @@ typedef struct Instruction {
 	uint8_t shamt;
 	uint32_t imm16;
 	uint32_t offset26;
+	CmdFmt format;
 } Instruction;
 
 
@@ -149,6 +156,44 @@ const std::map<Opcode, CmdFmt> instructionFormats = {
 	{ Opcode::XORI,  CmdFmt::I_TYPE },
 	{ Opcode::HALT,  CmdFmt::R_TYPE },
 	{ Opcode::RETI,  CmdFmt::J_TYPE },
+};
+
+
+const std::map<Opcode, std::string> opcodeNames = {
+	{ Opcode::NOP,   "NOP"   },
+	{ Opcode::ADD,   "ADD"   },
+	{ Opcode::ADDI,  "ADDI"  },
+	{ Opcode::AND,   "AND"   },
+	{ Opcode::ANDI,  "ANDI"  },
+	{ Opcode::BRN,   "BRN"   },
+	{ Opcode::BRP,   "BRP"   },
+	{ Opcode::BRZ,   "BRZ"   },
+	{ Opcode::DIV,   "DIV"   },
+	{ Opcode::JAL,   "JAL"   },
+	{ Opcode::JMP,   "JMP"   },
+	{ Opcode::JALA,  "JALA"  },
+	{ Opcode::LB,    "LB"    },
+	{ Opcode::LBI,   "LBI"   },
+	{ Opcode::LBS,   "LBS"   },
+	{ Opcode::LW,    "LW"    },
+	{ Opcode::LWI,   "LWI"   },
+	{ Opcode::MULT,  "MULT"  },
+	{ Opcode::NOT,   "NOT"   },
+	{ Opcode::OR,    "OR"    },
+	{ Opcode::ORI,   "ORI"   },
+	{ Opcode::RBS,   "RBS"   },
+	{ Opcode::RET,   "RET"   },
+	{ Opcode::SB,    "SB"    },
+	{ Opcode::SBI,   "SBI"   },
+	{ Opcode::SUB,   "SUB"   },
+	{ Opcode::SUBI,  "SUBI"  },
+	{ Opcode::SW,    "SW"    },
+	{ Opcode::SWI,   "SWI"   },
+	{ Opcode::INTER, "INTER" },
+	{ Opcode::XOR,   "XOR"   },
+	{ Opcode::XORI,  "XORI"  },
+	{ Opcode::HALT,  "HALT"  },
+	{ Opcode::RETI,  "RETI"  },
 };
 
 
