@@ -49,7 +49,7 @@ LC-32 is RISC style architecture based on the LC-3 and MIPS architectures
 | Stack | 0x07F00000–0x07FFFFFC | 1,048,576 bytes (1 MB) |
 
 ## Interrupts
-Both hardware and software can send interrupts. Interrupt vectors are 26-bit. Vectors 0x00 - 0x1FF (0-511) are reserved for hardware interrupts and the remaning vectors starting at 0x200 are avalible for software interrupts.
+Both hardware and software can send interrupts. Interrupt vectors are 26-bit. Vectors 0x00 - 0x1FF (0-255) are reserved for hardware interrupts and the remaning vectors starting at 0x200 are avalible for software interrupts.
 The hardware interrupt table starts at the top of kernel ROM at address 0x3FFF and is indexed via *subtracting* the vector from 0x3FFF. The software interrupt table starts at 0x00014000 and is indexed by *adding*. 
 There are 4096 possible software interrupts if the table is confined to addresses 0x00014000–0x00017FFF.
 
@@ -118,3 +118,4 @@ The global stack starts at 0xFFFFFFFC and is the default value of the $SF and $S
 |I|Exclusive Or Immediate|XORI|0x1F|DEST=SRC^imm16|DEST|SRC|IMM16
 |R|Halt|HALT|0x20|Stop instruction execution||||+96
 |J|Return from Interrupt|RETI|0x21|PC=IRA; SERVICING_INTERRUPTS=0||||
+|I|Load Effective Address|LEA|0x22|DEST=PC+4+(OFFSET*4)|DEST|OFFSET16|

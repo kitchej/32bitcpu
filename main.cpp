@@ -82,12 +82,10 @@ int main(int argc, char* argv[]) {
 		std::vector<uint8_t>* memory = new std::vector<uint8_t>(TOTAL_MEMORY_SIZE, 0); // This will become the memory of the CPU 
 		load_program(file, memory);
 		load_kernal(kernal_file, memory);
-
+		std::cout << "Program output: " << std::endl;
 		/*
 		Load modules here
 		*/
-
-
 
 		MemoryController *memoryController = new MemoryController(memory, KERNAL_MEMORY_OFFSET, KERNAL_MEMORY_END);
 		CPU *cpu = new CPU(memoryController);

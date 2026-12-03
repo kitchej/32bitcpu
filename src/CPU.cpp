@@ -12,7 +12,7 @@
 #include <unistd.h>
 #endif
 
-constexpr bool DEBUG_OUTPUT = true;
+constexpr bool DEBUG_OUTPUT = false;
 constexpr uint32_t BREAK = 0x18000;
 constexpr bool DISABLE_JUMPS = false; // Replaces all jumps with empty function bodies. Useful when you only want to test decoding
 constexpr uint32_t CLOCK_SPEED_HZ = 1'000'000;
@@ -252,9 +252,6 @@ void CPU::service_interrupts() {
 		pc = interJmp - 4; // to account for hardcoded pc + 4
 		set_flag(Flag::SERVICING_INTERRUPT, true);
 	}
-	else {
-		set_flag(Flag::SERVICING_INTERRUPT, false);
-	}
 }
 
 uint32_t CPU::peek_reg(Register address) {
@@ -387,7 +384,7 @@ void CPU::ANDI(const Instruction& instr) {
 void CPU::LB(const Instruction& instr){
 	uint32_t imm16 = instr.imm16;
 	sign_extend_imm16(imm16);
-	mar = imm16 + pc;
+	mar = (imm16 * 4) + pc + 4;
 	mdr = memoryController->readByte(mar);
 	*registerFile[(Register)instr.dest] = mdr;
 	
@@ -400,10 +397,18 @@ void CPU::LBI(const Instruction& instr){
 	
 }
 
+void CPU::LEA(const Instruction& instr) {
+	uint32_t imm16 = instr.imm16;
+	sign_extend_imm16(imm16);
+	mar = (imm16 * 4) + pc + 4;
+	mdr = mar;
+	*registerFile[(Register)instr.dest] = mdr;
+}
+
 void CPU::LW(const Instruction& instr){
 	uint32_t imm16 = instr.imm16;
 	sign_extend_imm16(imm16);
-	mar = imm16 + pc;
+	mar = (imm16 * 4) + pc + 4;
 	mdr = memoryController->readWord(mar);
 	*registerFile[(Register)instr.dest] = mdr;
 	
@@ -425,7 +430,7 @@ void CPU::ORI(const Instruction& instr){
 void CPU::SB(const Instruction& instr){
 	uint32_t imm16 = instr.imm16;
 	sign_extend_imm16(imm16);
-	mar = imm16 + pc;
+	mar = (imm16 * 4) + pc + 4;
 	mdr = *registerFile[(Register)instr.dest];
 	memoryController->writeByte(mar, mdr);
 }
@@ -439,14 +444,14 @@ void CPU::SBI(const Instruction& instr){
 void CPU::SUBI(const Instruction& instr){
 	uint32_t imm16 = instr.imm16;
 	sign_extend_imm16(imm16);
-	*registerFile[(Register)instr.dest] = (*registerFile[(Register)instr.src]) - instr.imm16;
+	*registerFile[(Register)instr.dest] = (*registerFile[(Register)instr.src]) - imm16;
 	set_flags_alu(*registerFile[(Register)instr.dest]);
 }
 
 void CPU::SW(const Instruction& instr){
 	uint32_t imm16 = instr.imm16;
 	sign_extend_imm16(imm16);
-	mar = imm16 + pc;
+	mar = (imm16 * 4) + pc + 4;
 	mdr = *registerFile[(Register)instr.dest];
 	memoryController->writeWord(mar, mdr);
 }
@@ -512,14 +517,12 @@ void CPU::RET(const Instruction& instr) {
 }
 
 void CPU::INTER(const Instruction& instr) {
-	
 	interrupt(instr.offset26);
 }
 
 void CPU::RETI(const Instruction& instr) {
 	pc = ira - 4;
 	set_flag(Flag::SERVICING_INTERRUPT, false);
-	
 }
 
 #else

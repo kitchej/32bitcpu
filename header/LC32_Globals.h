@@ -58,7 +58,8 @@ enum class Opcode : uint8_t {
 	XOR,
 	XORI,
 	HALT,
-	RETI
+	RETI,
+	LEA
 };
 
 enum class Register : uint8_t {
@@ -194,6 +195,7 @@ const std::map<Opcode, std::string> opcodeNames = {
 	{ Opcode::XORI,  "XORI"  },
 	{ Opcode::HALT,  "HALT"  },
 	{ Opcode::RETI,  "RETI"  },
+	{ Opcode::LEA,   "LEA"   }
 };
 
 const std::map<Register, std::string> registerNames = {

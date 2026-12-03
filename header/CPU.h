@@ -70,7 +70,8 @@ private:
 	&CPU::XOR,
 	&CPU::XORI,
 	&CPU::HALT,
-	&CPU::RETI
+	&CPU::RETI,
+	&CPU::LEA
 	};
 
 	std::map<Register, uint32_t*> registerFile;
@@ -131,6 +132,7 @@ public:
 	void ANDI(const Instruction& instr);
 	void LB(const Instruction& instr);
 	void LBI(const Instruction& instr);
+	void LEA(const Instruction& instr);
 	void LW(const Instruction& instr);
 	void LWI(const Instruction& instr);
 	void ORI(const Instruction& instr);
