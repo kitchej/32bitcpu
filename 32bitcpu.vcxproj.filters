@@ -21,7 +21,7 @@
     <ClCompile Include="src\CPU.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="src\WinKeyboard.cpp">
+    <ClCompile Include="src\Keyboard.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="src\Terminal.cpp">
@@ -50,7 +50,7 @@
     <ClInclude Include="header\CPU.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="header\WinKeyboard.h">
+    <ClInclude Include="header\Keyboard.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="header\Terminal.h">

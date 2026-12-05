@@ -157,6 +157,7 @@ const std::map<Opcode, CmdFmt> instructionFormats = {
 	{ Opcode::XORI,  CmdFmt::I_TYPE },
 	{ Opcode::HALT,  CmdFmt::R_TYPE },
 	{ Opcode::RETI,  CmdFmt::J_TYPE },
+	{ Opcode::LEA,   CmdFmt::I_TYPE }
 };
 
 

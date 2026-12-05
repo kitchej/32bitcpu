@@ -137,7 +137,7 @@
     <ClCompile Include="src\MemoryController.cpp" />
     <ClCompile Include="src\LC32.cpp" />
     <ClCompile Include="src\Terminal.cpp" />
-    <ClCompile Include="src\WinKeyboard.cpp" />
+    <ClCompile Include="src\Keyboard.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="header\CPU.h" />
@@ -146,7 +146,7 @@
     <ClInclude Include="header\MemoryController.h" />
     <ClInclude Include="header\LC32.h" />
     <ClInclude Include="header\Terminal.h" />
-    <ClInclude Include="header\WinKeyboard.h" />
+    <ClInclude Include="header\Keyboard.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="TODO.txt" />

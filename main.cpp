@@ -8,10 +8,12 @@
 #include "header/memoryController.h"
 #include "header/CPU.h"
 #include "header/Terminal.h"
-#include "header/IODevice.h"
+#include "header/Keyboard.h"
 
 constexpr uint32_t TERM_CHAR_REG = 0x4000;
 constexpr uint32_t TERM_READY_REG = 0x4001;
+constexpr uint32_t KEYBOARD_CHAR_REG = 0x4002;
+constexpr uint32_t KEYBOARD_READY_REG = 0x4003;
 
 void load_program(std::string file, std::vector<uint8_t>* memory) {
 	std::cout << "Loading file: " << file << std::endl;
@@ -90,10 +92,11 @@ int main(int argc, char* argv[]) {
 		MemoryController *memoryController = new MemoryController(memory, KERNAL_MEMORY_OFFSET, KERNAL_MEMORY_END);
 		CPU *cpu = new CPU(memoryController);
 		Terminal* terminal = new Terminal(memoryController, TERM_CHAR_REG, TERM_READY_REG);
+		Keyboard* keyboard = new Keyboard(memoryController, KEYBOARD_CHAR_REG, KEYBOARD_READY_REG);
 		memoryController->registerIODevice((IODevice*)terminal, TERM_READY_REG);
-
-		
+		memoryController->registerIODevice((IODevice*)keyboard, KEYBOARD_READY_REG);
 		terminal->start();
+		keyboard->start();
 		cpu->mainloop();
 		terminal->stop();
 		std::cout << "System halted, press any key to exit" << std::endl;

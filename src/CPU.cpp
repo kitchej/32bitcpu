@@ -8,7 +8,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#elif __linux__
+#elif __LINUX__
 #include <unistd.h>
 #endif
 
@@ -90,6 +90,7 @@ void CPU::step() {
 }
 
 void CPU::print_debug() {
+	std::cout << std::hex;
 	std::cout << "R0: " << peek_reg((Register)0) << " ";
 	std::cout << "R1: " << peek_reg((Register)1) << " ";
 	std::cout << "R2: " << peek_reg((Register)2) << " ";
@@ -118,14 +119,12 @@ void CPU::print_debug() {
 	std::cout << "T6: " << peek_reg((Register)22) << " ";
 	std::cout << "T7: " << peek_reg((Register)23) << " ";
 	std::cout << std::endl;
-	std::cout << std::hex;
 	std::cout << "IRA: 0x" << peek_reg((Register)26) << " ";
 	std::cout << "PC: 0x" << peek_reg((Register)27) << " ";
 	std::cout << "FLAGS: 0x" << peek_reg((Register)28) << " ";
 	std::cout << "IR: 0x" << peek_reg((Register)29) << " ";
 	std::cout << "MAR: 0x" << peek_reg((Register)30) << " ";
 	std::cout << "MDR: 0x" << peek_reg((Register)31) << " ";
-	std::cout << std::dec;
 	std::cout << std::endl;
 
 	Instruction curr_instr = decode_instruction();
@@ -168,6 +167,10 @@ Instruction CPU::decode_instruction() {
 		case CmdFmt::I_TYPE: decode_itype(ir, instrInfo); break;
 		case CmdFmt::J_TYPE: decode_jtype(ir, instrInfo); break;
 		}
+	}
+	else {
+		std::cout << "unrecogized instruction" << std::endl;
+		HALT(instrInfo);
 	}
 	return instrInfo;
 }

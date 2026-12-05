@@ -9,7 +9,6 @@ class Terminal: IODevice {
 	uint32_t charRegAddr;
 	bool isRunning;
 	std::thread *mainloopThread;
-
 	void mainloop();
 public:
 	Terminal();
