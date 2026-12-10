@@ -4,16 +4,20 @@
 
 
 Keyboard::Keyboard(){
-	charRegAddr = 0;
-	readyRegAddr = 0;
-	memoryController = nullptr;
+	this->charRegAddr = 0;
+	this->readyRegAddr = 0;
+	this->memoryController = nullptr;
 	this->isRunning = false;
+	this->inHandle = GetStdHandle(STD_INPUT_HANDLE);
+	GetConsoleMode(inHandle, &this->origMode);
 }
 Keyboard::Keyboard(MemoryController* memoryController, uint32_t charRegAddr, uint32_t readyRegAddr){
 	this->memoryController = memoryController;
 	this->charRegAddr = charRegAddr;
 	this->readyRegAddr = readyRegAddr;
 	this->isRunning = false;
+	this->inHandle = GetStdHandle(STD_INPUT_HANDLE);
+	GetConsoleMode(inHandle, &this->origMode);
 }
 Keyboard::~Keyboard(){
 	
@@ -28,10 +32,16 @@ void Keyboard::mainloop() {
 	HANDLE hInput = GetStdHandle(STD_INPUT_HANDLE);
 	while (isRunning) {
 		ReadConsoleInput(hInput, &irInBuff, 1, &cNumRead);
-
+		uint32_t key;
 		if (irInBuff.EventType == KEY_EVENT && irInBuff.Event.KeyEvent.bKeyDown) {
 			KEY_EVENT_RECORD ker = irInBuff.Event.KeyEvent;
-			uint32_t key = (uint32_t)irInBuff.Event.KeyEvent.uChar.AsciiChar;
+			if (irInBuff.Event.KeyEvent.uChar.AsciiChar == '\r') {
+				key = (uint32_t)'\n';
+			}
+			else {
+				key = (uint32_t)irInBuff.Event.KeyEvent.uChar.AsciiChar;
+			}
+			
 			memoryController->writeByte(charRegAddr, key);
 			memoryController->setReadyReg(readyRegAddr, 1);
 		}
@@ -40,16 +50,12 @@ void Keyboard::mainloop() {
 }
 
 void Keyboard::start(){
-	HANDLE inHandle = GetStdHandle(STD_INPUT_HANDLE);
-	GetConsoleMode(inHandle, &origMode);
 	SetConsoleMode(inHandle, origMode & ~(ENABLE_LINE_INPUT | ENABLE_ECHO_INPUT));
-
 	isRunning = true;
 	mainloopThread = new std::thread(&Keyboard::mainloop, this);
 }
 
 void Keyboard::stop(){
-	HANDLE inHandle = GetStdHandle(STD_INPUT_HANDLE);
 	SetConsoleMode(inHandle, origMode);
 	this->isRunning = false;
 }

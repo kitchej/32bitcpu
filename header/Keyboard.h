@@ -12,6 +12,7 @@ class Keyboard : IODevice {
 	bool isRunning;
 	std::thread *mainloopThread;
 	DWORD origMode;
+	HANDLE inHandle;
 	void mainloop();
 public:
 	Keyboard();
