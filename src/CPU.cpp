@@ -8,7 +8,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#elif __LINUX__
+#elif __linux__
 #include <unistd.h>
 #endif
 

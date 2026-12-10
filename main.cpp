@@ -92,6 +92,7 @@ int main(int argc, char* argv[]) {
 		MemoryController *memoryController = new MemoryController(memory, KERNAL_MEMORY_OFFSET, KERNAL_MEMORY_END);
 		CPU *cpu = new CPU(memoryController);
 		Terminal* terminal = new Terminal(memoryController, TERM_CHAR_REG, TERM_READY_REG);
+		
 		Keyboard* keyboard = new Keyboard(memoryController, KEYBOARD_CHAR_REG, KEYBOARD_READY_REG);
 		memoryController->registerIODevice((IODevice*)terminal, TERM_READY_REG);
 		memoryController->registerIODevice((IODevice*)keyboard, KEYBOARD_READY_REG);
@@ -99,8 +100,7 @@ int main(int argc, char* argv[]) {
 		keyboard->start();
 		cpu->mainloop();
 		terminal->stop();
-		std::cout << "System halted, press any key to exit" << std::endl;
-		std::getchar();
+		keyboard->stop();
 		
 		return 0;
 }

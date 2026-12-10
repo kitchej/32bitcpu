@@ -34,7 +34,7 @@ LC-32 is RISC style architecture based on the LC-3 and MIPS architectures
 
 
 #### Direct Addressing
-128 MB of address space is directly addressable by positive J-type instruction offsets. Offsets represent the number of words before (negative offsets) or after (postive offsets) the PC + 4.
+128 MB of address space is directly addressable by J-type instruction offsets. Offsets represent the number of words before (negative offsets) or after (postive offsets) the PC + 4.
 
 
 #### Memory Map of the  LC-32
@@ -49,15 +49,34 @@ LC-32 is RISC style architecture based on the LC-3 and MIPS architectures
 | Stack | 0x07F00000–0x07FFFFFC | 1,048,576 bytes (1 MB) |
 
 ## Interrupts
-Both hardware and software can send interrupts. Interrupt vectors are 26-bit. Vectors 0x00 - 0x1FF (0-255) are reserved for hardware interrupts and the remaning vectors starting at 0x200 are avalible for software interrupts.
-The hardware interrupt table starts at the top of kernel ROM at address 0x3FFF and is indexed via *subtracting* the vector from 0x3FFF. The software interrupt table starts at 0x00014000 and is indexed by *adding*. 
+Interrupt vectors are 26-bit. Vectors 0x00 - 0xFF (0-255) are reserved for hardware interrupts with the remaning vectors avalible for software interrupts.
+The hardware interrupt table starts at the top of kernel ROM at address 0x3FFC and is indexed via *subtracting* the vector from 0x3FFF. Entires are 4 bytes apart. The software interrupt table starts at 0x00014000 and is indexed by *adding*. 
 There are 4096 possible software interrupts if the table is confined to addresses 0x00014000–0x00017FFF.
 
 
 ***All interrupt handlers must end with RETI to ensure code returns to the correct address and to allow other interrupts to be serviced.***
 
 ## The Stack
-The global stack starts at 0xFFFFFFFC and is the default value of the $SF and $SP registers. The stack grows downward so the $SP register should be incremented to add space and deincremented to remove space. 
+The global stack starts at 0x0x07FFFFFC and is the default value of the $SF and $SP registers. The stack grows downward so the $SP register should be deincremented to add space and incremented to remove space. 
+
+## Memory-mapped IO
+|Purpose|Address|
+|---|---|
+|Terminal Chararacter Input |0x4000|
+|Terminal Ready |0x4001|
+|Keyboard Character Output |0x4001|
+|Keborad Ready | 0x4002|
+
+### Communicating with the Terminal
+1.) Software reads 0x4001, 
+2.) If 1 terminal is not ready, else terminal is ready for input
+3.) Software writes to 0x4000
+4.) Software writes a 1 to 0x4001
+
+### Communicating with Keyboard
+1.) Software reads 0x4002
+2.) If 1 the keyboard is ready with new input, else the keyboard is not ready
+3.) Software reads from 0x4002 then writes 0 to 0x4003
 
 ## Instruction Formats
 
@@ -70,7 +89,7 @@ The global stack starts at 0xFFFFFFFC and is the default value of the $SF and $S
 
 ### I-TYPE Instructions
 
-| OPCODE | DEST | SRC | IMM-17 |
+| OPCODE | DEST | SRC | IMM16|
 |---|---|---|---|
 | [31-26: 6 bits] | [25-21: 5 bits] | [20-16: 5 bits] | [15-0: 16 bits] |
 
@@ -95,27 +114,27 @@ The global stack starts at 0xFFFFFFFC and is the default value of the $SF and $S
 |R|Divide|DIV|0x08|DEST=SRC/TRGT (rounds toward zero)|DEST|SRC|TRGT
 |J|Jump and Link|JAL|0x09|PC=PC+4+(OFFSET*4); ra=pc + 4|OFFSET26||
 |J|Jump|JMP|0x0A|PC=PC+4+(OFFSET*4)|OFFSET26||
-|R|Jump and Link Absolute|JAlA|0x0B|PC=SRC + 4; ra=pc = 4|SRC||
-|I|Load Byte|LB|0x0C|DEST=MEM[PC+4+OFFSET]|DEST|OFFSET17|
+|R|Jump and Link Absolute|JALA|0x0B|PC=SRC + 4; ra=pc + 4|SRC||
+|I|Load Byte|LB|0x0C|DEST=MEM[PC+4+(OFFSET*4)]|DEST|OFFSET16|
 |R|Load Byte Indirect|LBI|0x0D|DEST=MEM[BASE REG]|DEST|BASE REG|
-|R|Left Bit Shift|LBS|0x0E|DEST=SRC<<SHIFT AMT|DEST|SRC|SHIFT AMT
+|R|Left Bit Shift (Logical)|LBS|0x0E|DEST=SRC<<SHIFT AMT|DEST|SRC|SHIFT AMT
 |I|Load Word|LW|0x0F|DEST=MEM[PC+4+(OFFSET*4)]|DEST|OFFSET16|
 |R|Load Word Indirect|LWI|0x10|DEST=MEM[BASE REG]|DEST|BASE REG|
 |R|Multiply|MULT|0x11|DEST=SRC*TRGT|DEST|SRC|TRGT
 |R|Logical Not|NOT|0x12|DEST=~SRC|DEST|SRC|
 |R|Inclusive Or|OR|0x13|DEST=SRC\|TRGT|DEST|SRC|TRGT
 |I|Inclusive Or Immediate|ORI|0x14|DEST=SRC\|imm16|DEST|SRC|imm16
-|R|Right Bit Shift|RBS|0x15|DEST=SRC>>SHIFT AMT|DEST|SRC|SHIFT AMT
+|R|Right Bit Shift (Logical)|RBS|0x15|DEST=SRC>>SHIFT AMT|DEST|SRC|SHIFT AMT
 |J|Return from Subroutine|RET|0x16|PC=$RA||||
-|I|Store Byte|SB|0x17|MEM[PC+4+OFFSET]=SRC|SRC|OFFSET17|
+|I|Store Byte|SB|0x17|MEM[PC+4+(OFFSET*4)]=SRC|SRC|OFFSET16|
 |R|Store Byte Indirect|SBI|0x18|MEM[BASE REG]=SRC|SRC|BASE REG|
 |R|Subtract|SUB|0x19|DEST=SRC-TRGT|DEST|SRC|TRGT
 |I|Subtract Immediate|SUBI|0x1A|DEST=SRC-imm16|DEST|SRC|imm16
-|I|Store Word|SW|0x1B|MEM[PC+4+(OFFSET*4)]=SRC|SRC|OFFSET17|
+|I|Store Word|SW|0x1B|MEM[PC+4+(OFFSET*4)]=SRC|SRC|OFFSET16|
 |R|Store Word Indirect|SWI|0x1C|MEM[BASE REG]=SRC|SRC|BASE REG|
-|J|Interrupt|INTER|0x1D|PC=*(0x0FFFFFFF - OFFSET26)|OFFSET26||
+|J|Interrupt|INTER|0x1D|PC=(0x3FFC - OFFSET26)|OFFSET26||
 |R|Exclusive Or|XOR|0x1E|DEST=SRC^TRGT|DEST|SRC|TRGT
 |I|Exclusive Or Immediate|XORI|0x1F|DEST=SRC^imm16|DEST|SRC|IMM16
-|R|Halt|HALT|0x20|Stop instruction execution||||+96
+|R|Halt|HALT|0x20|Stop instruction execution||||
 |J|Return from Interrupt|RETI|0x21|PC=IRA; SERVICING_INTERRUPTS=0||||
 |I|Load Effective Address|LEA|0x22|DEST=PC+4+(OFFSET*4)|DEST|OFFSET16|

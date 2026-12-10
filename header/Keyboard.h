@@ -1,18 +1,17 @@
 #ifndef WINKEYBOARD_H
 #define WINKEYBOARD_H
+#include <Windows.h>
 #include "IODevice.h"
 #include <thread>
 
-/*
-1.) Block until a character 
 
-*/
 
 class Keyboard : IODevice {
 	uint32_t charRegAddr;
 	uint32_t readyRegAddr;
 	bool isRunning;
 	std::thread *mainloopThread;
+	DWORD origMode;
 	void mainloop();
 public:
 	Keyboard();
